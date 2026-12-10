@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FTC 2026–2027 Scouting 系统</title>
+<style>
+  :root{
+    --bg:#0f172a; --panel:#1e293b; --panel2:#263449; --line:#334155;
+    --text:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8;
+    --red:#ef4444; --green:#22c55e; --amber:#f59e0b;
+    --shadow:0 2px 14px rgba(6,12,28,.45); --radius:12px;
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding-bottom:64px;font-size:14px}
+  header{background:var(--panel);padding:20px;border-bottom:1px solid var(--line)}
+  header .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  header h1{font-size:19px;font-weight:600;letter-spacing:.2px;text-wrap:balance}
+  header .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  .userbox{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+  .userbox .name{color:var(--text);font-weight:600}
+  .tag{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:600}
+  .tag.host{background:rgba(56,189,248,.16);color:var(--accent)}
+  .tag.member{background:var(--panel2);color:var(--muted)}
+  nav{display:flex;gap:4px;background:var(--panel);padding:6px;position:sticky;top:0;z-index:20;border-bottom:1px solid var(--line);overflow-x:auto}
+  nav button{flex:1;min-width:96px;background:transparent;color:var(--muted);border:none;padding:10px 8px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .2s var(--ease),color .2s var(--ease)}
+  nav button:hover{background:var(--panel2);color:var(--text)}
+  nav button.active{background:var(--accent);color:#0b1524;font-weight:600}
+  nav button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  main{max-width:860px;margin:0 auto;padding:24px 16px}
+  section{display:none;animation:fade .3s var(--ease)}
+  section.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .card h2{font-size:16px;font-weight:600;margin-bottom:14px;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:10px;text-wrap:balance}
+  .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 11px;font-size:14px;font-family:inherit;outline:none;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+  input:hover,select:hover,textarea:hover{border-color:#41536b}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(56,189,248,.14)}
+  textarea{resize:vertical;min-height:64px}
+  .btn{background:var(--accent);color:#0b1524;border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer;transition:background .2s var(--ease),transform .2s var(--ease);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:hover{background:#7dd3fc}
+  .btn:active{transform:translateY(1px)}
+  .btn.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn.secondary:hover{background:var(--panel2)}
+  .btn.danger{background:transparent;color:#fca5a5;border:1px solid rgba(239,68,68,.4)}
+  .btn.danger:hover{background:rgba(239,68,68,.14)}
+  .btn.small{padding:6px 11px;font-size:12px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn-row .btn{flex:1}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+  .howto{font-size:13px;line-height:1.9}
+
+  /* 场次行 */
+  .match-row{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .match-row label{margin:0;white-space:nowrap}
+  .match-row input{width:90px;text-align:center}
+
+  /* 站位标签 */
+  .station-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+  .station-tab{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:11px 4px;text-align:center;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease)}
+  .station-tab:hover{border-color:#41536b}
+  .station-tab:active{transform:translateY(1px)}
+  .station-tab.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(56,189,248,.18)}
+  .station-tab .lab{font-size:14px;font-weight:600}
+  .station-tab.red .lab{color:#fca5a5}
+  .station-tab.blue .lab{color:#93c5fd}
+  .station-tab .team{font-size:12px;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums;min-height:17px}
+
+  /* 站位面板 */
+  .st-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .st-head .name{font-size:15px;font-weight:600}
+  .st-head .name.red{color:#fca5a5}
+  .st-head .name.blue{color:#93c5fd}
+  .st-head .total{font-size:12px;color:var(--muted)}
+  .st-head .total b{font-size:19px;color:var(--text);margin-left:5px;font-variant-numeric:tabular-nums}
+  .base-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:6px}
+
+  /* 阶段 */
+  .stage{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
+  .stage-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:6px}
+  .stage-head.auto{color:#7dd3fc}
+  .stage-head.tele{color:#86efac}
+  .stage-head.end{color:#fcd34d}
+  .stage-head .pts{color:var(--muted);font-size:12px;font-weight:400;font-variant-numeric:tabular-nums}
+  .stage-head .pts b{color:var(--text);font-size:14px;font-weight:600;margin-left:4px}
+  .task-row{display:grid;grid-template-columns:1fr 128px 52px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(51,65,85,.45)}
+  .task-row:last-child{border-bottom:none}
+  .task-row .tlabel{font-size:13px}
+  .task-row .tpts{text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .yn{display:flex;gap:5px}
+  .yn button{flex:1;padding:7px 0;font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:7px;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
+  .yn button.on{background:var(--accent);color:#0b1524;border-color:var(--accent);font-weight:600}
+  .num-cell input{text-align:center;padding:7px}
+
+  /* RP 提示条 */
+  .rp-box{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .rp-item{font-size:11px;padding:4px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-variant-numeric:tabular-nums}
+  .rp-item.on{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.5);color:#86efac}
+
+  details.more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+  details.more summary{cursor:pointer;font-size:12px;color:var(--muted);list-style:none;user-select:none}
+  details.more summary::-webkit-details-marker{display:none}
+  details.more[open] summary{margin-bottom:10px;color:var(--text)}
+
+  /* 表格 / 排名 */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 11px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-size:12px;font-weight:500;background:var(--panel)}
+  td.num{font-variant-numeric:tabular-nums}
+  .table-wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+  .col-bar{width:130px}
+  .pill{display:inline-block;padding:2px 9px;border-radius:6px;font-size:11px;font-weight:600}
+  .pill.red{background:rgba(239,68,68,.16);color:#fca5a5}
+  .pill.blue{background:rgba(59,130,246,.16);color:#93c5fd}
+  .pill.green{background:rgba(34,197,94,.16);color:#86efac}
+  .rank{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:6px;font-size:12px;font-weight:600;background:var(--panel2);color:var(--muted);font-variant-numeric:tabular-nums}
+  .rank.top1{background:rgba(250,204,21,.16);color:#facc15}
+  .rank.top2{background:rgba(203,213,225,.14);color:#cbd5e1}
+  .rank.top3{background:rgba(217,119,6,.18);color:#e0932b}
+  .bar-bg{background:var(--bg);border-radius:999px;height:8px;overflow:hidden;min-width:70px;border:1px solid var(--line)}
+  .bar-fill{height:100%;border-radius:999px;background:var(--accent);transition:width .5s var(--ease)}
+  .score{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+  .insights{margin-top:14px}
+  .insight-item{border:1px solid var(--line);border-radius:10px;padding:13px 15px;margin-bottom:10px;background:var(--panel2)}
+  .insight-title{font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .insight-title .meta{color:var(--muted);font-weight:400;font-size:12px}
+  .insight-line{margin:5px 0;font-size:13px}
+  .muted{color:var(--muted)}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:#166534;color:#dcfce7;padding:12px 20px;border-radius:10px;font-weight:500;font-size:14px;opacity:0;transition:transform .3s var(--ease),opacity .3s var(--ease);z-index:100;box-shadow:var(--shadow)}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.err{background:#7f1d1d;color:#fee2e2}
+  .empty{padding:44px 16px;text-align:left}
+  .empty-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:6px}
+  .empty-desc{font-size:13px;color:var(--muted);line-height:1.7}
+  .legend{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .legend.top{margin:0 0 12px}
+
+  /* 登录 / 注册 */
+  #authScreen{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
+  .auth-card h1{font-size:20px;font-weight:600;text-wrap:balance}
+  .auth-card .desc{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.7}
+  .auth-tabs{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:8px;margin:22px 0 18px}
+  .auth-tabs button{flex:1;background:transparent;color:var(--muted);border:none;padding:9px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease)}
+  .auth-tabs button.active{background:var(--accent);color:#0b1524;font-weight:600}
+  .auth-field{margin-bottom:14px}
+  .auth-field label{margin-bottom:6px}
+  .auth-note{font-size:12px;color:var(--accent);background:rgba(56,189,248,.1);border-radius:8px;padding:10px 12px;margin-bottom:16px;line-height:1.7}
+  .auth-err{font-size:12px;color:#fca5a5;min-height:18px;margin-top:4px}
+  .divider{height:1px;background:var(--line);margin:20px 0}
+  #app{display:none}
+
+  @media(max-width:640px){
+    main{padding:18px 12px}
+    .card{padding:16px}
+    header{padding:16px}
+    header h1{font-size:17px}
+    .base-grid{grid-template-columns:1fr}
+    .task-row{grid-template-columns:1fr 104px 42px;gap:8px}
+    .station-tab .lab{font-size:13px}
+    .col-bar{width:90px}
+    .auth-card{padding:22px}
+  }
+</style>
+</head>
+<body>
+
+<div id="authScreen">
+  <div class="auth-card">
+    <h1>FTC 2026–2027 Scouting 系统</h1>
+    <div class="desc">多设备协同录入，队伍数据自动汇总，主账号查看排名。</div>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">登录</button>
+      <button id="tabRegister">注册</button>
+    </div>
+    <div id="setupNote" class="auth-note" style="display:none">当前尚无账号。第一个注册的账号将成为<b>主账号</b>，只有主账号可以查看全部队伍的排名与分析。</div>
+    <form id="authForm" onsubmit="submitAuth(event)">
+      <div class="auth-field">
+        <label>账号</label>
+        <input id="authUser" autocomplete="username" placeholder="2–24 个字符">
+      </div>
+      <div class="auth-field">
+        <label>密码</label>
+        <input id="authPass" type="password" autocomplete="current-password" placeholder="至少 4 位">
+      </div>
+      <div id="authErr" class="auth-err"></div>
+      <button class="btn" type="submit" id="authSubmit" style="width:100%">登录</button>
+    </form>
+    <div class="divider"></div>
+    <div class="desc" style="font-size:12px">普通账号在各自设备录入数据；所有数据汇总到服务器，由主账号统一查看排名。</div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="top">
+      <div>
+        <h1>FTC 2026–2027 Scouting 系统</h1>
+        <div class="sub">比赛数据录入 · 队伍表现分析 · 自动排名</div>
+      </div>
+      <div class="userbox">
+        <span class="name" id="userName"></span><span class="tag" id="userTag"></span>
+        <button class="btn secondary small" onclick="logout()">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="nav"></nav>
+
+  <main>
+    <!-- 数据录入 -->
+    <section id="entry" class="active">
+      <div class="card">
+        <h2>录入一场比赛</h2>
+        <div class="match-row">
+          <label>比赛场次</label>
+          <input id="matchNo" type="text" inputmode="numeric" placeholder="1">
+          <span class="hint" style="margin:0">依次切换四个站位录入，填好后点「保存本场」</span>
+        </div>
+        <div class="station-tabs" id="stationTabs"></div>
+        <div id="stationPanel"></div>
+        <div class="btn-row">
+          <button class="btn secondary" onclick="clearEntry()">清空</button>
+          <button class="btn" onclick="saveMatch()">保存本场</button>
+        </div>
+        <div class="hint" id="entryHint"></div>
+      </div>
+      <div class="card">
+        <h2>使用说明</h2>
+        <div class="hint howto">
+          1. 先填比赛场次，再在红①/红②/蓝①/蓝② 四个站位间切换，分别录入各队数据。<br>
+          2. 输入队号会自动带出已保存的队名；是/否项点选、数量项填数字，得分按「竞赛规则」页实时计算并累加。<br>
+          3. RP 提示条显示蜂群/传粉阈值与本场结果 RP 是否达成。<br>
+          4. 只有填了队号的站位会被保存；一场比赛拆成多条记录上传，按队伍汇总。<br>
+          5. 队名已内置 2026-2027 赛季队伍名单，输入队号即自动带出，无需手动填写。
+        </div>
+      </div>
+    </section>
+
+    <!-- 竞赛规则 -->
+    <section id="rules">
+      <div class="card">
+        <h2>BIOBUZZ 计分规则<span class="tag member">手册 V8</span></h2>
+        <div class="hint">依据《2026-2027 FIRST 科技挑战赛 · 蜂忙不息 BIOBUZZ 竞赛手册 V8》第 10.5 节及表 10-2、表 10-3。录入页的单项得分即按此表计算。</div>
+        <div class="table-wrap" style="margin-top:14px;max-height:none">
+          <table>
+            <thead><tr><th>得分动作</th><th>自动阶段</th><th>手动阶段</th></tr></thead>
+            <tbody>
+              <tr><td>远离得分（LEAVE）</td><td class="num">3</td><td class="num">—</td></tr>
+              <tr><td>停泊得分（PARK）</td><td class="num">5</td><td class="num">5</td></tr>
+              <tr><td>蜂巢翻转</td><td class="num">20</td><td class="num">20</td></tr>
+              <tr><td>留在蜂房内的花粉和/或花蜜</td><td class="num">—</td><td class="num">2</td></tr>
+              <tr><td>花朵 · 底部花蜜奖励</td><td class="num">—</td><td class="num">5</td></tr>
+              <tr><td>花朵 · 位于已拥有花朵内的花粉和/或花蜜</td><td class="num">—</td><td class="num">2</td></tr>
+              <tr><td>花园 · 位于花园内的花粉和/或花蜜</td><td class="num">—</td><td class="num">1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hint" style="margin-top:6px">* 花朵得分需在比赛剩余 1 分钟后判定；花朵归属由最顶部花蜜颜色决定。蜂巢翻转指蜂巢从稳定状态翻至另一稳定状态且阻尼器接触框架。</div>
+      </div>
+      <div class="card">
+        <h2>排位分 RP</h2>
+        <div class="hint">RP 用于排位赛排名。录入页会按下列阈值实时提示每项是否达成。</div>
+        <div class="table-wrap" style="margin-top:14px;max-height:none">
+          <table>
+            <thead><tr><th>RP 类型</th><th>达成条件</th><th>RP</th></tr></thead>
+            <tbody>
+              <tr><td>蜂群</td><td>远离 + 停泊得分总和 ≥ 16 分</td><td class="num">1</td></tr>
+              <tr><td>传粉 1</td><td>蜂巢翻转次数 ≥ 4 次</td><td class="num">1</td></tr>
+              <tr><td>传粉 2</td><td>蜂巢翻转次数 ≥ 7 次</td><td class="num">1</td></tr>
+              <tr><td>获胜</td><td>比赛得分高于对手</td><td class="num">3</td></tr>
+              <tr><td>平局</td><td>比赛得分与对手相同</td><td class="num">1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="hint" style="margin-top:6px">* 蜂群/传粉阈值以「所有其他赛事」为准；区域总决赛与世界总决赛阈值以队伍更新公布为准。</div>
+      </div>
+    </section>
+
+    <!-- 数据管理与排名（主账号） -->
+    <section id="data">
+      <div class="card">
+        <h2>
+          <span>数据管理与排名</span>
+          <span class="head-actions">
+            <button class="btn secondary small" onclick="loadRecordsAndRender()">刷新</button>
+            <button class="btn danger small" onclick="clearAnalysis()">清除排名与分析</button>
+          </span>
+        </h2>
+        <div class="hint" id="contributorBox"></div>
+      </div>
+      <div class="card">
+        <h2>自动排名</h2>
+        <div id="autoRank"></div>
+      </div>
+      <div class="card">
+        <h2>队伍优缺点自动分析</h2>
+        <div class="hint">根据每支队伍各阶段得分与全场平均水平的对比自动生成，优势项绿色、短板项红色。</div>
+        <div id="teamInsights" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ================= 2026-2027 赛季队伍内置库（FTC 官方赛事名单整理） ================= */
+const TEAM_DB = {
+  10015:"Hyper Droid",
+  10016:"Clarkston RoboWolves",
+  10084:"Team Calamari",
+  10100:"Phoenix Force",
+  10104:"That OTHER Team",
+  10136:"Frost RoboFalcons",
+  10137:"Emerson RoboEagles",
+  10138:"Newton Busters",
+  10180:"BrainSTEM",
+  10219:"Batteries Not Included - Volt",
+  10255:"RoboDux",
+  10435:"Circuit Breakers",
+  10538:"Team KILTS",
+  10615:"Jefferson CyDogs",
+  10644:"CyBugs",
+  10645:"Hornet Hackers",
+  10653:"Dragatrons",
+  10820:"Cyber Dragons",
+  10829:"Bay Robotics",
+  11093:"MegaKnytes",
+  11129:"Novi Robotitans",
+  11138:"Robo Eclipse",
+  11143:"Barker Pinkbacks",
+  11146:"Barker Redbackss",
+  11148:"Barker Greybacks",
+  11180:"Beaks n Bolts",
+  11193:"The Flying Dutchbots",
+  11225:"DELTA Robotics (Louisville Collegiate School)",
+  11228:"OverClucked Bots",
+  11311:"Paragon",
+  11572:"Mouse Spit",
+  11717:"Circuit Breakers",
+  11846:"Wayland Wildcat Cat-a-Tech-Nics",
+  11990:"Run_Kano",
+  12000:"The Swagletons",
+  12395:"Rattler Robotics",
+  12459:"Gibraltar Jedi",
+  12527:"Prototype",
+  12560:"Soft Hoarders",
+  12596:"ViperBots Copperhead",
+  12599:"Overcharged",
+  12603:"Jefferson Wired Wolves",
+  12635:"Kuriosity Robotics",
+  12649:"Code Blooded",
+  12670:"Eclipse 12670",
+  12682:"The Golden Ratio",
+  12740:"Robo Next-Gen 12740",
+  12767:"Catholic Master Builders",
+  12783:"Norwalk RoboWarriors Purple",
+  12808:"RevAmped Robotics",
+  12857:"Phantom",
+  13093:"Golden Fish",
+  13245:"Arcturus - Apollo",
+  13302:"MKA Robotics",
+  13356:"RoboForce",
+  13415:"Electric Storm",
+  13580:"Tech Serpents",
+  13581:"Fang Gang",
+  13669:"Raiderbots",
+  13684:"Infinity Tech",
+  13702:"Joe Bots - White",
+  14179:"Sushi Squad",
+  14343:"Escape Velocity",
+  14361:"Robolobos Ghost",
+  14380:"Blue BotBuilders",
+  14468:"[Undefined]",
+  14469:"HOW",
+  14503:"Robo Sapiens",
+  14596:"XLR8",
+  14649:"Robogators",
+  14708:"Short Circuits",
+  14739:"Metal Benders",
+  14790:"Coding Cobras",
+  14840:"DCS MechWarriors",
+  14841:"Mighty Meadowbots Blue",
+  14906:"Leviathan Robotics",
+  14988:"Royal ρ-botics (Rho-botics)",
+  15078:"Reuthenators",
+  15083:"Overclock",
+  15104:"Static Eagles",
+  15215:"MURRAY BRIDGE BUNYIPS",
+  15229:"Team KUDOS",
+  15297:"Legacy",
+  15344:"RockMonsterZ Green",
+  15357:"MOre Bots",
+  15446:"Brownstown Bounty Hunters",
+  15465:"Team KRASH",
+  15486:"Mecha Mavs",
+  15972:"TehnoZ",
+  16008:"Armored Artemises",
+  16041:"BAHTECH",
+  16058:"Rev Atom",
+  16093:"Cosmic Spark",
+  16095:"Fat Dragon",
+  16158:"VC Silver Circuits",
+  16205:"Lightning Bots",
+  16278:"Error 404 - Team Not Found",
+  16346:"The Notorious B.O.T.",
+  16377:"Spicy Ketchup",
+  16417:"ROC",
+  16484:"ROBOCANES",
+  16688:"Wolfbotics",
+  16750:"Technototes",
+  16751:"Polytechnic Puzzle Pieces (P3)",
+  17035:"Omega Factor: Knightmares",
+  17181:"Vibranium Vikings",
+  17185:"Phoenix Robotics",
+  17253:"Tritonics",
+  17294:"Overdr!ve Robotics",
+  17421:"Talon Tech",
+  17670:"Raider Robotics",
+  17728:"BrainMachine",
+  17730:"Tera Robotics",
+  18064:"Flex Capacitors",
+  18119:"Mostly Operational",
+  18142:"Fusion",
+  18147:"The Imposters",
+  18160:"4D-Robotics",
+  18225:"High Definition",
+  18228:"Red BotBuilders",
+  18270:"RoboPlayers",
+  18359:"Pymble Kids",
+  18360:"Pymble Pride",
+  18363:"Rice",
+  18420:"Metal Masters",
+  18433:"MakeShift Tech",
+  18439:"RoboKings Thorium",
+  18518:"Super Smash Bots",
+  18858:"ARC",
+  18954:"Viking Tech",
+  19043:"CyLiis",
+  19044:"Peppers",
+  19049:"High Five",
+  19067:"BIONIC ROYALS",
+  19082:"RoboAS",
+  19084:"Zenith",
+  19088:"BROBOTS",
+  19116:"VV Robots",
+  19141:"BraveBots",
+  19163:"MLP",
+  19176:"Broboți",
+  19250:"Vikingbots",
+  19290:"Bay area innovation湾区创新",
+  19341:"Crobotics",
+  19382:"Mimir",
+  19394:"Dutch Bots",
+  19419:"star",
+  19429:"Infrared",
+  19448:"X BOTS",
+  19450:"Splitbot",
+  19487:"Team MineKee",
+  19498:"Devolotics",
+  19502:"The Moment Makers",
+  19564:"ITKAN Solar",
+  19571:"The Robo Brigade",
+  19580:"Dreamer",
+  19581:"IRON MAPLE (FTC) 2",
+  19583:"源动力——深圳中学梅香学校",
+  19597:"DEFY",
+  19599:"Bay area intelligent 湾区智能",
+  19600:"Treeman 树人",
+  19602:"Star Gear Voyagers",
+  19603:"VERDE",
+  19606:"Riser",
+  19608:"dragon river",
+  19612:"Dream wind",
+  19613:"triumph Eagle",
+  19641:"APEX",
+  19652:"Techineers",
+  19656:"Absolute Zero",
+  19660:"Sigma",
+  19665:"Forever Assassin",
+  19666:"Forever Knight",
+  19668:"HiveMind",
+  19682:"Imagineers",
+  19683:"Rizzler",
+  19692:"Ctrl Alt Del",
+  19705:"WXYZ",
+  19717:"Bomb City Bots Blue",
+  19725:"Blue Power Robotics",
+  19726:"FFFabulous",
+  19730:"Talos",
+  19735:"Hornet Silver",
+  19745:"Turtle Walkers",
+  19759:"SEEKERS",
+  19797:"Ad Astra",
+  19819:"AstroBruins",
+  19859:"Reflection",
+  19877:"Thinking Unlimited #1",
+  19913:"WanHu",
+  19914:"Thinking Unlimited #2",
+  19916:"The WOLFPACK",
+  19940:"TechoRaptors",
+  19965:"智搭机器人",
+  20106:"HDKWA",
+  20245:"Ultraviolet",
+  20261:"Drive Gears",
+  20827:"Roborpunk",
+  21036:"JUSTICE FTC TEAM",
+  21059:"XLNC qTECH",
+  21062:"QUANT",
+  21081:"Asimov",
+  21085:"SESI SENAI BRONTOBYTE",
+  21094:"SWB",
+  21171:"ITKAN Lunar",
+  21229:"Quality Control",
+  21231:"42",
+  21239:"All Systems Go",
+  21305:"Rogue Cats",
+  21311:"Lion Robotics Gold",
+  21313:"Team Talos",
+  21330:"ITKAN Robotics: Tomorrow",
+  21331:"Silver Hornets",
+  21482:"Robo Challengers",
+  21485:"ScrapHeads",
+  21536:"Team Stealth",
+  21567:"Programming Pythons",
+  21615:"Rocket Robotics",
+  21672:"More Fabricators",
+  21802:"PrepaTec - VOLTEC Nova",
+  21860:"The Bulldog Bots",
+  21892:"Cyber Birds",
+  21951:"TeamOKC Cyber Seals",
+  21981:"Main Function",
+  22072:"Capybotas",
+  22152:"Smelt",
+  22232:"will star",
+  22261:"Hornet Blue",
+  22297:"InfiniBots",
+  22312:"The Brobdingnagian Tritocephalic BrainSTEM Robotics Team",
+  22373:"Digital Dinos",
+  22385:"Adrenaline",
+  22389:"AE86",
+  22404:"Delta",
+  22406:"Future Brightness",
+  22492:"Hermes",
+  22536:"Crusaders",
+  226:"Oakton Cougar Robotics 226",
+  22660:"Unity Sunset",
+  22715:"Dream Hunter",
+  22817:"KNOTbot",
+  23070:"Royal Turtles",
+  23161:"CyberLIS76",
+  23230:"Cheesy Wheels",
+  23267:"Go My Deer",
+  23270:"Sounder Bots",
+  23305:"Creative Minds",
+  23314:"Galactic Pigeon 23314",
+  23350:"Microchips & Queso",
+  23361:"Cosmobotics",
+  23367:"CyberBolts",
+  23381:"The Marksmen",
+  23392:"Viking Innovators",
+  23424:"Fruity Loops",
+  23562:"Robo-Techs Hawaii",
+  23619:"PrepaTec - OVERTURE Purple",
+  23623:"Hydra Dragons",
+  23636:"Pymble Bees",
+  23638:"Firestorm",
+  23641:"Cuberobot",
+  23668:"Cyber Stampede",
+  23684:"Tech Titans",
+  23687:"I.P.T",
+  23703:"Bob-Bots",
+  23723:"Squirtle",
+  23730:"Duong Invaders",
+  23732:"Peasant Rabbits",
+  23802:"Random Engineers",
+  23840:"Howard Dynamics",
+  23845:"ElephantNova",
+  23849:"Droid Force",
+  23870:"Robo Avengers",
+  23918:"Super Sigma Robotics 23918",
+  23954:"Robo-Phantoms",
+  23979:"Ultronic",
+  24005:"Cloud8",
+  24007:"NBRC",
+  24008:"Optimus PINE",
+  24026:"Route 66 Robotics",
+  24052:"NorthPointe Christian - Cyber Mustangs",
+  24056:"Crusaders 3",
+  24068:"B.R.M",
+  24089:"Iron Lions",
+  24090:"Trojan Robotics",
+  24130:"Short Circuit",
+  24230:"AG Robotik",
+  24253:"Giggle Pickles",
+  24255:"Wings up",
+  24300:"PND Four Leaf Rovers",
+  24306:"Pioneer",
+  24345:"SPARKTECH",
+  24371:"Proto Pioneers",
+  24393:"X Team",
+  24478:"EngiNeerds",
+  24481:"Cobalt Chaos",
+  24551:"No name",
+  24567:"Hero",
+  24586:"Tulip Tech",
+  24599:"HTS",
+  24621:"Total Chaos",
+  24667:"Thinking Unlimited #3",
+  24689:"Acabots",
+  24697:"SANA",
+  24760:"Scuola Robotics",
+  24804:"xCeption",
+  24909:"StarLight",
+  25002:"Cat Batch",
+  25039:"Golden Horn Jr",
+  25099:"Avondale ByteSyzed [A]",
+  25153:"Cartesian Robotics",
+  25184:"PARS THUNDERS",
+  25186:"PARS JR",
+  25218:"ElephantTech",
+  25538:"ARRA",
+  25602:"DaçkaBots",
+  25627:"Robowarriors",
+  25631:"Proxima Nova",
+  25656:"Pioneer Robotics",
+  25667:"Leviathan Robotics",
+  25707:"Solar Flare",
+  25717:"Rockin' Robots",
+  25720:"Fatal Nemesis",
+  25721:"Liberty Bees #25721",
+  25772:"Robotoholics",
+  25787:"TechBY",
+  25819:"VH Valkyries - Buttercup",
+  25832:"lollipop",
+  25906:"STEAM Engines",
+  25916:"EngiNeerds NextGen",
+  25920:"Cheetahs",
+  25957:"Quantum Igniters",
+  26000:"Theseus",
+  26013:"Bengal Bots",
+  26026:"Coastside Circuits",
+  26192:"Heatwaves",
+  26336:"Incredibots",
+  26421:"ITHACA ROBOJACKETS",
+  26529:"Nano Navy",
+  26537:"Arcturus - Artemis",
+  26606:"H.I.V.E.",
+  26658:"Next Gen Innovators",
+  26670:"SCA Iron Eagles",
+  26908:"Teamsters",
+  26910:"Mud Head Car",
+  26933:"Patriots Macrina",
+  26949:"Royal Society of Robotics",
+  26963:"RIVERPOLLO - FTC",
+  26977:"Cyborgs",
+  27003:"Churchill Hawks 2.0",
+  27048:"Phoenix Rising",
+  27111:"St Francis Spartan Robotics",
+  27188:"Fractal Fusion",
+  27261:"Code Not Taken",
+  27401:"CAV-A-TRONICS",
+  27501:"EFZ Robotics",
+  27560:"PMR IGNITE",
+  27570:"BAYI RONG ZHEN",
+  27648:"GWO",
+  27650:"Funovation",
+  27674:"KIROSHI",
+  27788:"PrepaTec - VOLTEC Charge",
+  27813:"Fine Robot Alliance",
+  28061:"FIZMAT ROBOTICS",
+  28118:"Robo Stallions",
+  28270:"E2Truth",
+  28395:"Pixel Raptors",
+  28660:"Mech Alpaca",
+  28767:"Simulation Theory",
+  28770:"顺义少年宫一战成名",
+  28804:"CyberSmiths",
+  28827:"96 gang",
+  29029:"FoxSlide",
+  29112:"Y-Tech",
+  29186:"BETA",
+  29550:"Lebob",
+  29613:"Joyful Robotics",
+  29694:"SILAMBU STRIKERS",
+  29999:"Weeping Angels",
+  30030:"Exodus",
+  30066:"ROTOR",
+  30070:"Iron Cubs",
+  30303:"Rebel Automaton",
+  30342:"Iron Claw",
+  30387:"Wasabi Warriors",
+  30391:"Penguin Robotics",
+  30393:"Lumens³",
+  30405:"Iron Lionesses",
+  30435:"Klutch Robotics",
+  30453:"Grumbling Bees",
+  30540:"ATOMTECH",
+  30564:"WIRE We Doing This?",
+  30635:"Neon Nerds",
+  30676:"little red flower for you",
+  30686:"Electrolights",
+  30700:"Seven Seas",
+  30718:"MVBees",
+  30753:"Axiom",
+  30780:"TOAST",
+  30781:"Helix Black",
+  30837:"Ann Arbor Androids",
+  30844:"CKWA Robotic",
+  31065:"Born to Build",
+  31149:"Mechanical Wave",
+  31167:"Bitbybit",
+  31261:"Hack Attack",
+  31445:"V-LEGACY",
+  31558:"Nebula",
+  31579:"Exodius",
+  31596:"Falcons",
+  31666:"Athletech Robotics",
+  31765:"Cougartrons",
+  31862:"SEGFAULT",
+  31969:"Techno Trojans - Gray",
+  31971:"Shenzhen experimental school",
+  32001:"Quantum Coders",
+  32008:"Innovators",
+  32027:"AC Panthers",
+  32086:"Photon Phoenix",
+  32198:"FAST Team",
+  32235:"Ares",
+  32237:"BNDSJY",
+  32238:"nanoForce",
+  32240:"Penguinauts",
+  32254:"KnightNados",
+  32330:"Turing Echo",
+  32343:"Alpha Dogs Sigma",
+  32477:"Origin",
+  32479:"future star",
+  32669:"BNTA",
+  32717:"ThunderBolts",
+  32728:"Celestial",
+  32808:"BoundBreakers",
+  33030:"Nyan_cat",
+  33423:"AltynGear",
+  33429:"Bionic Brood",
+  33680:"Atomic Heart",
+  33746:"Mechanical Huskies",
+  33982:"FORMSHOP",
+  34088:"SG RoboLions",
+  3409:"Astromechs 3409",
+  34324:"Royal Robotics Guild",
+  34350:"OZGE",
+  34672:"Snack Time",
+  3543:"Titan Robotics Club",
+  35577:"GSR - Ghost Simon Riley Robotics",
+  35715:"Advanced Robotics Team",
+  35751:"Top Light Robotics",
+  35787:"Quarterhorse",
+  35813:"8-Pound Fish",
+  35817:"The Cosmic Microwave",
+  35830:"House of Havoc",
+  35843:"Voltage Vortex",
+  36071:"RoboRangers",
+  36076:"Fast Fooders 2",
+  36089:"Vortex",
+  36101:"ORITECH",
+  36119:"Code Execution",
+  36178:"Binary Brains",
+  36187:"State Machines",
+  36363:"Spectre",
+  36442:"Sage Robotics",
+  36450:"Chimera",
+  36477:"TRIONIX",
+  36521:"大连艺才一队",
+  36540:"Nelson Nerds",
+  36558:"NCA Roarin' Robotics Lions",
+  36569:"Team Rocket - Blue",
+  36571:"Ducktape Robotics",
+  36596:"Horizon",
+  36633:"Luminary",
+  36694:"RoboCloud",
+  36745:"Celeris Robotics",
+  36792:"Rob.",
+  36863:"Avengers FTC",
+  36876:"IRABO",
+  369:"Oakton Cougar Robotics 369",
+  36911:"Ether",
+  36976:"CBBear",
+  37032:"Rivers Edge Robotics",
+  37048:"NovusSeekers",
+  37049:"MechaSpider",
+  37050:"Sol Invictus",
+  37064:"MITO-1",
+  3708:"Iron Eagles Optimus",
+  37082:"Gear Force One",
+  37248:"Torque Forge",
+  37316:"深圳中学高中园国际队",
+  37317:"深圳中学高中园机器人队",
+  37326:"HANQI ROBOT",
+  37338:"The Wildcats",
+  37372:"Tensor",
+  37430:"Knight Ex Machina",
+  37469:"SPECTRE Robotics",
+  37492:"Buzz Byte",
+  37502:"Typhoon Dolphin",
+  37505:"Transform",
+  37615:"Hive Tide",
+  37691:"星萃 ASTRA",
+  37709:"SILAMBU WARRIORS",
+  37721:"AQQU",
+  37781:"FORMCORE",
+  37841:"Lightning Marlin",
+  37854:"XOTECK",
+  37870:"Evolution Robotics",
+  37910:"Shenzhen High School Affiliated to Southern University of Science",
+  37920:"新序公理-NOVUS AXIOM",
+  38028:"FIZTEX",
+  38080:"ZeroOne Team",
+  38110:"南充搭搭乐乐",
+  38165:"ITKAN Eclipse",
+  38217:"Spectrix",
+  38259:"DynaMos",
+  38298:"大连艺才二队",
+  38301:"RCF FTC",
+  38310:"WZSUIS1",
+  38361:"SESRobotics",
+  38436:"DreadNuts",
+  38561:"XF-X",
+  38762:"Turbo GatorBots",
+  38832:"Apex Voltage",
+  39108:"The Motion Labs",
+  39141:"Equinox",
+  4102:"CATscan",
+  417:"S.K.I.D. (Space Koalas In Disguise)",
+  4345:"Aragon Robotics",
+  4361:"TurBOCAts",
+  4451:"Techno Tots",
+  5009:"Helios",
+  5026:"Tesla Coils",
+  5037:"got robot?",
+  5237:"Loose Screws",
+  5292:"Red Storm Robotics-White",
+  5385:"Enigma Riddlers",
+  5386:"Fabricators",
+  5395:"Omega Factor: Team Clutch",
+  5439:"The GLUONS",
+  5773:"Ink and Metal",
+  5957:"Sonic Eagles",
+  5960:"Iron Dams",
+  6047:"Twisted Axles",
+  6165:"MSET CuttleFish",
+  6189:"High Voltage",
+  6220:"DRIFT (Dinosaurs Racing in Food Trucks)",
+  6272:"Iron Eagles Prime",
+  641:"Tater Scots",
+  6427:"Wright Angle Robotics",
+  6547:"Cobalt Colts",
+  6603:"Guild of Gears",
+  7149:"ENFORCERS",
+  7159:"Robo Ravens",
+  7215:"Turning Gears",
+  7229:"bzBots",
+  7252:"Vicious Volts",
+  7253:"Raging Robots",
+  7254:"Voltage Valkyries",
+  7289:"Genius",
+  7305:"Clague GearCats",
+  7462:"Not to Scale",
+  755:"Delbotics",
+  7604:"DWAI",
+  7759:"Autonomous Prime",
+  7924:"Red Toques",
+  7935:"The Dragons 2.0",
+  8027:"Twisted Devils Blue",
+  8347:"Cosmic Singularity",
+  8381:"M",
+  8404:"Quixilver",
+  8478:"E-Bots Green",
+  8487:"Robo Toasters Orange",
+  8492:"Titanium Trojans",
+  8531:"GA Bots",
+  8533:"CSA MS Miners",
+  8565:"TechnicBots",
+  8579:"Classical Engineers",
+  8617:"Techno Tigers",
+  8628:"Chickenados",
+  8646:"Team KAOS",
+  8702:"Duck Tape",
+  8803:"East Rankin Robotics",
+  8907:"Top Secret",
+  9045:"Greenhill Robotics Green",
+  9415:"Wrench Dressing",
+  9614:"Hyperion",
+  9879:"Root Negative One",
+  9925:"Delta Robotics",
+  9931:"Northeast Viking Vortex"
+};
+/* 队名查询：优先内置库，其次服务器记忆的队名 */
+function lookupTeamName(team){
+  const k = String(team||"").trim();
+  if (!k) return "";
+  return TEAM_DB[k] || teamNames[k] || "";
+}
+/* 队号下拉候选（内置库 + 服务器记忆，去重） */
+let _datalistCache = null;
+function datalistOptions(){
+  if (_datalistCache) return _datalistCache;
+  const all = Object.assign({}, TEAM_DB, teamNames);
+  const keys = Object.keys(all).sort((a,b) => Number(a) - Number(b));
+  _datalistCache = keys.map(k => `<option value="${k}">${all[k]}</option>`).join('');
+  return _datalistCache;
+}
+
+/* ================= 计分规则：依据 BIOBUZZ 竞赛手册 V8 表 10-2 ================= */
+const SCORE = {
+  autoLeave:3,        // 远离得分（自动）
+  autoPark:5,         // 停泊得分（自动）
+  autoFlip:20,        // 蜂巢翻转（自动）
+  teleFlip:20,        // 蜂巢翻转（手动）
+  telePark:5,         // 停泊得分（手动）
+  endHivePollen:2,    // 留在蜂房内的花粉和/或花蜜
+  endFlowerBase:5,    // 底部花蜜奖励
+  endFlower:2,        // 位于已拥有花朵内的花粉和/或花蜜
+  endGarden:1         // 位于花园内的花粉和/或花蜜
+};
+const RP_RULES = { swarm:16, pollinate1:4, pollinate2:7, win:3, tie:1 };
+const STAGES = [
+  {key:'auto', label:'自动阶段 AUTO（30秒）', tasks:[
+    {key:'autoLeave', label:'远离得分 LEAVE', type:'yn'},
+    {key:'autoPark',  label:'停泊得分 PARK',  type:'yn'},
+    {key:'autoFlip',  label:'蜂巢翻转（次）',  type:'num'}
+  ]},
+  {key:'tele', label:'手动阶段 TELEOP（2分钟）', tasks:[
+    {key:'teleFlip',   label:'蜂巢翻转（次）',  type:'num'},
+    {key:'telePark',   label:'停泊得分 PARK',   type:'yn'}
+  ]},
+  {key:'end', label:'终局判定（比赛结束后）', tasks:[
+    {key:'endHivePollen', label:'蜂房内花粉/花蜜（个）',     type:'num'},
+    {key:'endFlowerBase', label:'花朵底部花蜜（朵）',        type:'num'},
+    {key:'endFlower',     label:'已拥有花朵内花粉/花蜜（个）', type:'num'},
+    {key:'endGarden',     label:'花园内花粉/花蜜（个）',      type:'num'}
+  ]}
+];
+const ALL_TASKS = STAGES.flatMap(s => s.tasks.map(t => ({...t, stage:s.key, stageLabel:s.label})));
+const STATIONS = [
+  {key:'红1', label:'红①', title:'红联盟 ①', cls:'red'},
+  {key:'红2', label:'红②', title:'红联盟 ②', cls:'red'},
+  {key:'蓝1', label:'蓝①', title:'蓝联盟 ①', cls:'blue'},
+  {key:'蓝2', label:'蓝②', title:'蓝联盟 ②', cls:'blue'}
+];
+const TOKEN_KEY = 'ftc_scout_token';
+
+let state = { token:null, user:null };
+let records = [];
+let teamNames = {};          // 队号 → 队名 字典（服务器同步）
+let authMode = 'login';
+let curStation = '红1';
+let draft = {};
+
+function emptyStation(){
+  const d = {team:'', teamName:'', result:'待定', advance:'待定', notes:''};
+  ALL_TASKS.forEach(t => { d[t.key] = t.type==='yn' ? '否' : ''; });
+  return d;
+}
+function resetDraft(){ draft = {}; STATIONS.forEach(s => draft[s.key] = emptyStation()); }
+resetDraft();
+
+/* ================= 通用 ================= */
+function toast(msg, err){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(t._t); t._t = setTimeout(() => t.className = 'toast', 2200);
+}
+async function api(path, opts = {}){
+  const headers = { 'Content-Type':'application/json' };
+  if (state.token) headers['X-Token'] = state.token;
+  try {
+    const r = await fetch(path, { ...opts, headers:{ ...headers, ...(opts.headers||{}) } });
+    return await r.json();
+  } catch (e) {
+    return { ok:false, msg:'无法连接服务器，请检查网络' };
+  }
+}
+
+/* ================= 认证 ================= */
+function setAuthMode(mode){
+  authMode = mode;
+  document.getElementById('tabLogin').classList.toggle('active', mode==='login');
+  document.getElementById('tabRegister').classList.toggle('active', mode==='register');
+  document.getElementById('authSubmit').textContent = mode==='login' ? '登录' : '注册';
+  document.getElementById('authPass').setAttribute('autocomplete', mode==='login' ? 'current-password' : 'new-password');
+  document.getElementById('authErr').textContent = '';
+}
+async function checkSetup(){
+  const r = await api('/api/state');
+  document.getElementById('setupNote').style.display = r.needsSetup ? 'block' : 'none';
+}
+async function submitAuth(e){
+  e.preventDefault();
+  const username = document.getElementById('authUser').value.trim();
+  const password = document.getElementById('authPass').value;
+  const err = document.getElementById('authErr');
+  if (!username || !password) { err.textContent = '请填写账号和密码'; return; }
+  const path = authMode==='login' ? '/api/login' : '/api/register';
+  err.textContent = '';
+  const r = await api(path, { method:'POST', body:JSON.stringify({ username, password }) });
+  if (!r.ok) { err.textContent = r.msg || '操作失败'; return; }
+  state.token = r.token; state.user = r.user;
+  try { localStorage.setItem(TOKEN_KEY, r.token); } catch (e2) {}
+  enterApp(r.user);
+}
+async function logout(){
+  await api('/api/logout', { method:'POST' });
+  state.token = null; state.user = null; records = [];
+  try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+  document.getElementById('authUser').value = '';
+  document.getElementById('authPass').value = '';
+  setAuthMode('login'); checkSetup();
+}
+
+/* ================= 进入应用 ================= */
+async function enterApp(user){
+  state.user = user;
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('userName').textContent = user.username;
+  const tag = document.getElementById('userTag');
+  tag.textContent = user.isHost ? '主账号' : '录入员';
+  tag.className = 'tag ' + (user.isHost ? 'host' : 'member');
+  renderNav();
+  resetDraft();
+  await loadTeamNames();
+  renderEntry();
+  switchTab('entry');
+}
+function renderNav(){
+  const nav = document.getElementById('nav');
+  let html = '<button class="active" data-tab="entry">数据录入</button>';
+  html += '<button data-tab="rules">竞赛规则</button>';
+  if (state.user && state.user.isHost) html += '<button data-tab="data">数据管理与排名</button>';
+  nav.innerHTML = html;
+  nav.querySelectorAll('button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+}
+function switchTab(tab){
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('active', s.id === tab));
+  if (tab === 'data' && state.user && state.user.isHost) loadRecordsAndRender();
+}
+
+/* ================= 录入：侦察本范式 ================= */
+function calcStation(d){
+  const byStage = { auto:0, tele:0, end:0 };
+  ALL_TASKS.forEach(t => {
+    const raw = d[t.key];
+    let pts = 0;
+    if (t.type === 'yn') pts = (raw === '是') ? SCORE[t.key] : 0;
+    else pts = (Number(raw) || 0) * SCORE[t.key];
+    byStage[t.stage] += pts;
+  });
+  const total = byStage.auto + byStage.tele + byStage.end;
+  return { ...byStage, total };
+}
+/* 依据表 10-3：蜂群RP(远离+停泊≥16)、传粉1(≥4翻)、传粉2(≥7翻)、胜+3/平+1 */
+function calcRP(d){
+  const leave = d.autoLeave === '是' ? 3 : 0;
+  const parkAuto = d.autoPark === '是' ? 5 : 0;
+  const parkTele = d.telePark === '是' ? 5 : 0;
+  const parkSum = leave + parkAuto + parkTele;
+  const flips = (Number(d.autoFlip) || 0) + (Number(d.teleFlip) || 0);
+  const swarm = parkSum >= RP_RULES.swarm;
+  const pollinate1 = flips >= RP_RULES.pollinate1;
+  const pollinate2 = flips >= RP_RULES.pollinate2;
+  const resultRP = d.result === '胜' ? RP_RULES.win : (d.result === '平' ? RP_RULES.tie : 0);
+  const rp = (swarm?1:0) + (pollinate1?1:0) + (pollinate2?1:0) + resultRP;
+  return { swarm, pollinate1, pollinate2, resultRP, rp, parkSum, flips };
+}
+/* 加载服务器记忆的队名（内置库之外的补充） */
+async function loadTeamNames(){
+  const r = await api('/api/teamnames');
+  if (r.ok && r.teamNames) { teamNames = r.teamNames; _datalistCache = null; }
+}
+function renderEntry(){
+  const tabs = document.getElementById('stationTabs');
+  tabs.innerHTML = STATIONS.map(s => {
+    const team = draft[s.key].team;
+    return `<div class="station-tab ${s.cls} ${curStation===s.key?'active':''}" data-st="${s.key}" onclick="switchStation('${s.key}')">
+      <div class="lab">${s.label}</div><div class="team" id="tabteam-${s.key}">${team ? team : '—'}</div>
+    </div>`;
+  }).join('');
+  renderPanel();
+}
+function switchStation(key){ curStation = key; renderEntry(); }
+function renderPanel(){
+  const s = STATIONS.find(x => x.key === curStation);
+  const d = draft[curStation];
+  const sc = calcStation(d);
+  const rp = calcRP(d);
+  let html = `<div class="st-head">
+    <span class="name ${s.cls}">${s.title}</span>
+    <span class="total">得分 <b id="stTotal">${sc.total}</b> · RP <b id="stRP">${rp.rp}</b></span>
+  </div>`;
+  html += `<div class="base-grid">
+    <div><label>队号</label><input id="f_team" type="text" inputmode="numeric" list="teamList" value="${d.team}" oninput="setTeam(this.value)" placeholder="输入队号，队名自动带出"><datalist id="teamList">${datalistOptions()}</datalist></div>
+    <div><label>队名</label><input id="f_teamName" type="text" value="${d.teamName}" oninput="setField('teamName',this.value)" placeholder="按队号自动带出"></div>
+    <div><label>本场结果</label><select id="f_result" onchange="setField('result',this.value)">
+      ${['待定','胜','平','负'].map(o => `<option ${d.result===o?'selected':''}>${o}</option>`).join('')}
+    </select></div>
+    <div><label>晋级</label><select id="f_advance" onchange="setField('advance',this.value)">
+      ${['待定','晋级','淘汰'].map(o => `<option ${d.advance===o?'selected':''}>${o}</option>`).join('')}
+    </select></div>
+  </div>`;
+  STAGES.forEach(st => {
+    html += `<div class="stage">
+      <div class="stage-head ${st.key}"><span>${st.label}</span><span class="pts">分 <b id="stage-${st.key}">${sc[st.key]}</b></span></div>`;
+    st.tasks.forEach(t => {
+      const v = d[t.key];
+      let ctl;
+      if (t.type === 'yn') {
+        ctl = `<div class="yn" id="row-${t.key}">
+          <button type="button" data-v="是" class="${v==='是'?'on':''}" onclick="setYN('${t.key}','是')">是</button>
+          <button type="button" data-v="否" class="${v==='否'?'on':''}" onclick="setYN('${t.key}','否')">否</button>
+        </div>`;
+      } else {
+        ctl = `<div class="num-cell"><input type="text" inputmode="decimal" value="${v}" oninput="setField('${t.key}',this.value)"></div>`;
+      }
+      html += `<div class="task-row"><span class="tlabel">${t.label}</span>${ctl}<span class="tpts" id="pts-${t.key}">0</span></div>`;
+    });
+    html += '</div>';
+  });
+  html += `<div class="rp-box" id="rpBox"></div>`;
+  html += `<details class="more"><summary>更多选项</summary><textarea id="f_notes" placeholder="备注：队伍特点、故障等" oninput="setField('notes',this.value)">${d.notes}</textarea></details>`;
+  document.getElementById('stationPanel').innerHTML = html;
+  recalc();
+}
+function setField(key, val){
+  draft[curStation][key] = val;
+  recalc();
+}
+/* 输入队号：更新标签 tab、自动带出队名（内置库优先） */
+function setTeam(val){
+  draft[curStation].team = val;
+  const t = document.getElementById('tabteam-' + curStation);
+  if (t) t.textContent = val ? val : '—';
+  const name = lookupTeamName(val);
+  if (name) {
+    draft[curStation].teamName = name;
+    const nameInput = document.getElementById('f_teamName');
+    if (nameInput) nameInput.value = name;
+  }
+  recalc();
+}
+function setYN(key, val){
+  draft[curStation][key] = val;
+  const row = document.getElementById('row-' + key);
+  if (row) row.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === val));
+  recalc();
+}
+function recalc(){
+  const d = draft[curStation];
+  const sc = calcStation(d);
+  ALL_TASKS.forEach(t => {
+    const raw = d[t.key];
+    let pts = t.type==='yn' ? (raw==='是'?SCORE[t.key]:0) : ((Number(raw)||0)*SCORE[t.key]);
+    const el = document.getElementById('pts-' + t.key);
+    if (el) el.textContent = pts;
+  });
+  STAGES.forEach(st => { const el = document.getElementById('stage-'+st.key); if (el) el.textContent = sc[st.key]; });
+  const tot = document.getElementById('stTotal'); if (tot) tot.textContent = sc.total;
+  const rp = calcRP(d);
+  const rpEl = document.getElementById('stRP'); if (rpEl) rpEl.textContent = rp.rp;
+  const rpBox = document.getElementById('rpBox');
+  if (rpBox) {
+    rpBox.innerHTML = `<span class="rp-item ${rp.swarm?'on':''}">蜂群 ${rp.parkSum}/${RP_RULES.swarm}</span>` +
+      `<span class="rp-item ${rp.pollinate1?'on':''}">传粉1 ${rp.flips}/${RP_RULES.pollinate1}</span>` +
+      `<span class="rp-item ${rp.pollinate2?'on':''}">传粉2 ${rp.flips}/${RP_RULES.pollinate2}</span>` +
+      `<span class="rp-item ${rp.resultRP>0?'on':''}">结果 +${rp.resultRP}</span>`;
+  }
+}
+function clearEntry(){
+  if (!confirm('清空当前四个站位录入的数据？')) return;
+  resetDraft();
+  document.getElementById('matchNo').value = '';
+  renderEntry();
+  toast('已清空');
+}
+async function saveMatch(){
+  const match = (document.getElementById('matchNo').value || '').trim() || '1';
+  const list = [];
+  STATIONS.forEach(s => {
+    const d = draft[s.key];
+    const team = String(d.team || '').trim();
+    if (!team) return;
+    const sc = calcStation(d);
+    const rp = calcRP(d);
+    const rec = {
+      match, station:s.key, team,
+      teamName:String(d.teamName||'').trim(), result:d.result, advance:d.advance, notes:d.notes||'',
+      autoScore:sc.auto, teleScore:sc.tele, endScore:sc.end, score:sc.total,
+      rp:rp.rp, rpSwarm:rp.swarm, rpPollinate1:rp.pollinate1, rpPollinate2:rp.pollinate2
+    };
+    ALL_TASKS.forEach(t => { rec[t.key] = d[t.key]; });
+    list.push(rec);
+  });
+  if (!list.length) { toast('请至少在一个站位填写队号', true); return; }
+  for (const rec of list) {
+    const r = await api('/api/records', { method:'POST', body:JSON.stringify({ record:rec }) });
+    if (!r.ok) { toast(r.msg || '保存失败', true); return; }
+  }
+  resetDraft();
+  renderEntry();
+  toast('已保存 ' + list.length + ' 支队伍');
+  if (state.user && state.user.isHost) await loadRecordsAndRender();
+}
+
+/* ================= 数据管理（主账号） ================= */
+async function loadRecordsAndRender(){
+  const r = await api('/api/records');
+  if (!r.ok) { toast(r.msg || '加载失败', true); return; }
+  records = r.records;
+  renderTable();
+  loadContributors();
+}
+async function loadContributors(){
+  const box = document.getElementById('contributorBox'); if (!box) return;
+  const r = await api('/api/users');
+  if (!r.ok) { box.textContent = r.msg || '加载失败'; return; }
+  const rows = r.users.map(u => `${u.username}${u.isHost?'（主账号）':''}：${u.count} 条`);
+  box.innerHTML = '共 ' + records.length + ' 条记录 · ' + rows.join(' &nbsp;|&nbsp; ');
+}
+async function clearAnalysis(){
+  if (!records.length) { toast('当前没有可清除的数据', true); return; }
+  if (!confirm('确定清除全部 ' + records.length + ' 条记录吗？\n清除后，所有队伍的排名和优缺点分析都会被清空，且不可恢复！')) return;
+  const r = await api('/api/records', { method:'DELETE' });
+  if (!r.ok) { toast(r.msg || '清除失败', true); return; }
+  records = []; renderTable(); loadContributors(); toast('已清除排名与分析数据');
+}
+function renderTable(){ renderAutoRank(); renderInsights(); }
+
+/* ================= 排名（按队号汇总多场） ================= */
+function computeRanking(){
+  const map = {};
+  records.forEach(r => {
+    if (r.score === undefined) return;
+    const team = r.team; if (team === undefined || team === '') return;
+    if (!map[team]) map[team] = { team, name:r.teamName || '', matches:[] };
+    map[team].matches.push(r);
+  });
+  const list = Object.values(map);
+  list.forEach(m => {
+    m.count = m.matches.length;
+    m.total = m.matches.reduce((a, b) => a + (Number(b.score)||0), 0);
+    m.autoAvg = m.matches.reduce((a,b)=>a+(Number(b.autoScore)||0),0)/m.count;
+    m.teleAvg = m.matches.reduce((a,b)=>a+(Number(b.teleScore)||0),0)/m.count;
+    m.endAvg  = m.matches.reduce((a,b)=>a+(Number(b.endScore)||0),0)/m.count;
+  });
+  return list.sort((a, b) => b.total - a.total);
+}
+function renderAutoRank(){
+  const box = document.getElementById('autoRank'); if (!box) return;
+  const ranked = computeRanking();
+  if (!ranked.length) {
+    box.innerHTML = '<div class="empty"><div class="empty-title">还没有排名数据</div><div class="empty-desc">各设备录入比赛记录后，点击右上角「刷新」即可看到按队伍汇总的排名。</div></div>';
+    return;
+  }
+  const max = ranked[0].total || 1;
+  let html = '<div class="legend top">排名按每支队伍全部场次的总分累加；同一队的各场比赛分行列出，队伍信息只显示一次。</div>';
+  html += '<div class="table-wrap"><table><thead><tr><th>排名</th><th>队号</th><th>队名</th><th>场次</th><th>站位</th><th>自动</th><th>手动</th><th>终局</th><th>本场分</th><th>本场RP</th><th>累计总分</th><th class="col-bar">水平</th></tr></thead><tbody>';
+  ranked.forEach((r, i) => {
+    const rc = 'rank' + (i < 3 ? ' top' + (i + 1) : '');
+    const matches = r.matches.slice().sort((a, b) => {
+      const ma = Number(a.match), mb = Number(b.match);
+      return (isNaN(ma)?0:ma) - (isNaN(mb)?0:mb);
+    });
+    const span = matches.length || 1;
+    matches.forEach((m, j) => {
+      html += '<tr>';
+      if (j === 0) {
+        html += `<td rowspan="${span}"><span class="${rc}">${i+1}</span></td>` +
+          `<td rowspan="${span}" class="num"><b>${r.team}</b></td>` +
+          `<td rowspan="${span}">${r.name || '-'}</td>` +
+          `<td rowspan="${span}" class="num">${r.count}</td>`;
+      }
+      html += `<td>${m.station || '-'}</td>` +
+        `<td class="num">${Number(m.autoScore)||0}</td>` +
+        `<td class="num">${Number(m.teleScore)||0}</td>` +
+        `<td class="num">${Number(m.endScore)||0}</td>` +
+        `<td class="num">${Number(m.score)||0}</td>` +
+        `<td class="num">${Number(m.rp)||0}</td>`;
+      if (j === 0) {
+        html += `<td rowspan="${span}" class="score">${r.total}</td>` +
+          `<td rowspan="${span}"><div class="bar-bg"><div class="bar-fill" style="width:${Math.max(2, r.total/max*100)}%"></div></div></td>`;
+      }
+      html += '</tr>';
+    });
+  });
+  box.innerHTML = html + '</tbody></table></div>';
+}
+function renderInsights(){
+  const box = document.getElementById('teamInsights'); if (!box) return;
+  const ranked = computeRanking();
+  if (!ranked.length) {
+    box.innerHTML = '<div class="empty"><div class="empty-title">还没有分析数据</div><div class="empty-desc">录入比赛记录后，系统会逐队对比各阶段得分与全场平均水平，自动标出优势和短板。</div></div>';
+    return;
+  }
+  const dims = [
+    {key:'autoAvg', label:'自动阶段'},
+    {key:'teleAvg', label:'手动阶段'},
+    {key:'endAvg',  label:'决胜阶段'}
+  ];
+  const globalAvg = {};
+  dims.forEach(d => {
+    const vals = ranked.map(r => r[d.key]).filter(v => v !== undefined);
+    globalAvg[d.key] = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
+  });
+  let html = '';
+  ranked.forEach((r, i) => {
+    const pros = [], cons = [];
+    dims.forEach(d => {
+      const v = r[d.key], g = globalAvg[d.key];
+      if (v === undefined || g === 0) return;
+      const diff = (v - g) / Math.abs(g);
+      if (Math.abs(diff) < 0.08) return;
+      const txt = `${d.label} ${v.toFixed(1)}（${diff>0?'高':'低'}于均值${Math.abs(diff*100).toFixed(0)}%）`;
+      (diff > 0 ? pros : cons).push(txt);
+    });
+    const rc = 'rank' + (i < 3 ? ' top' + (i+1) : '');
+    html += `<div class="insight-item">`;
+    html += `<div class="insight-title"><span class="${rc}">${i+1}</span> 队号 ${r.team}${r.name?' · '+r.name:''} <span class="meta">· ${r.count}场 · 总分 ${r.total}</span></div>`;
+    if (pros.length) html += `<div class="insight-line"><span class="pill green">优势</span> ${pros.join('；')}</div>`;
+    if (cons.length) html += `<div class="insight-line"><span class="pill red">短板</span> ${cons.join('；')}</div>`;
+    if (!pros.length && !cons.length) html += `<div class="insight-line muted">各阶段表现接近全场平均水平，无明显优劣势</div>`;
+    html += '</div>';
+  });
+  box.innerHTML = html;
+}
+
+/* ================= 初始化 ================= */
+document.getElementById('tabLogin').onclick = () => setAuthMode('login');
+document.getElementById('tabRegister').onclick = () => setAuthMode('register');
+(async function boot(){
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) {
+    state.token = token;
+    const r = await api('/api/me');
+    if (r.ok && r.user) { enterApp(r.user); return; }
+    state.token = null;
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  }
+  document.getElementById('authScreen').style.display = 'flex';
+  checkSetup();
+})();
+</script>
+</body>
+</html>

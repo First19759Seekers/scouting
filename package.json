@@ -1,0 +1,10 @@
+{
+  "name": "ftc-scouting-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FTC 2026-2027 Scouting multi-device server (zero dependencies)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
